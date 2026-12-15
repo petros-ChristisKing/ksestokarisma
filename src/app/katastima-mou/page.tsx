@@ -9,7 +9,7 @@ import { ButtonLink, Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
 import { CONTACT_EMAIL, MAX_LIVE_PRODUCTS } from "@/lib/config";
 import type { Product, Shop } from "@/lib/types";
-import { daysLeft, daysLeftLabel, isLiveProduct, formatDate, formatPrice, photoUrl } from "@/lib/utils";
+import { daysLeftLabel, isExpired, isLiveProduct, formatDate, formatPrice, photoUrl } from "@/lib/utils";
 import { signOut } from "../eisodos/actions";
 import { ShopForm } from "./shop-form";
 import { ProductRowActions } from "./product-row-actions";
@@ -111,7 +111,7 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
         ) : (
           <ul className="space-y-3">
             {products.map((p) => {
-              const expired = daysLeft(p.ends_at) <= 0;
+              const expired = isExpired(p.ends_at);
               const img = photoUrl(p.photo_paths[0]);
               return (
                 <li key={p.id}>

@@ -6,7 +6,7 @@ import { ShopContact } from "@/components/shop-contact";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { Badge, Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
-import { daysLeft, daysLeftLabel, formatPrice } from "@/lib/utils";
+import { daysLeftLabel, isExpired, formatPrice } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
 
@@ -66,7 +66,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const p = await getProduct(id);
   if (!p || !p.shop) return <GoneOffer />;
 
-  const expired = daysLeft(p.ends_at) <= 0;
+  const expired = isExpired(p.ends_at);
   const unavailable = expired || p.is_hidden || p.removed_by_admin || p.shop.status !== "approved";
 
   return (

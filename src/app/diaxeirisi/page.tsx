@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getUser, isAdmin } from "@/lib/supabase/server";
 import { Badge, Card } from "@/components/ui/card";
-import { daysLeft, formatDate, formatPrice, photoUrl, telHref } from "@/lib/utils";
+import { isExpired, formatDate, formatPrice, photoUrl, telHref } from "@/lib/utils";
 import { ProductRemoveButton, ShopStatusButtons } from "./admin-buttons";
 import type { ShopStatus } from "@/lib/types";
 
@@ -88,7 +88,7 @@ export default async function AdminPage() {
         <div className="space-y-2">
           {products.map((p) => {
             const img = photoUrl(p.photo_paths[0]);
-            const expired = daysLeft(p.ends_at) <= 0;
+            const expired = isExpired(p.ends_at);
             return (
               <Card key={p.id} className="flex items-center gap-3 p-3">
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-paper">

@@ -28,14 +28,27 @@ export function photoUrl(path: string | null | undefined) {
   return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
 }
 
+/** Calendar date (YYYY-MM-DD) in Greek time. */
+function athensDate(d: Date) {
+  return d.toLocaleDateString("sv-SE", { timeZone: "Europe/Athens" });
+}
+
+export function isExpired(endsAt: string) {
+  return new Date(endsAt).getTime() <= Date.now();
+}
+
+/** Whole calendar days until the offer's last day: today = 0, tomorrow = 1. */
 export function daysLeft(endsAt: string) {
-  const ms = new Date(endsAt).getTime() - Date.now();
-  return Math.max(0, Math.ceil(ms / 86_400_000));
+  if (isExpired(endsAt)) return -1;
+  const end = Date.parse(athensDate(new Date(endsAt)));
+  const today = Date.parse(athensDate(new Date()));
+  return Math.round((end - today) / 86_400_000);
 }
 
 export function daysLeftLabel(endsAt: string) {
   const d = daysLeft(endsAt);
-  if (d <= 0) return "Έληξε";
+  if (d < 0) return "Έληξε";
+  if (d === 0) return "Λήγει σήμερα";
   if (d === 1) return "Λήγει αύριο";
   return `Λήγει σε ${d} μέρες`;
 }
