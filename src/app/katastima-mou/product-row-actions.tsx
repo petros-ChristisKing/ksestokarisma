@@ -20,7 +20,7 @@ export function ProductRowActions({
     <div className="flex flex-wrap gap-2">
       {expired ? (
         <Button size="sm" variant="secondary" disabled={pending} onClick={() => start(async () => { await renewProduct(id); })}>
-          <RefreshCw className="h-4 w-4" aria-hidden /> Ανανέωση 30 ημερών
+          <RefreshCw className="h-4 w-4" aria-hidden /> Ανανέωση για 30 μέρες
         </Button>
       ) : (
         <Button

@@ -40,8 +40,10 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         {product.shop && (
           <p className="flex items-center gap-1 truncate text-xs text-muted">
             <MapPin className="h-3 w-3 shrink-0" aria-hidden />
-            {product.shop.name}
-            {product.shop.town ? ` · ${product.shop.town.name}` : ""}
+            <span className="truncate">
+              {product.shop.town ? `${product.shop.town.name} · ` : ""}
+              {product.shop.name}
+            </span>
           </p>
         )}
       </div>

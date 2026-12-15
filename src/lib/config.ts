@@ -7,6 +7,8 @@ export const SUPABASE_PUBLISHABLE_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
   "sb_publishable_8iyIULxCw3R0a1PjPiVubw_A3VwFPhB";
 
+export const CONTACT_EMAIL = "info@ksestokarisma.gr";
+
 export const PHOTO_BUCKET = "photos";
 
 export const MAX_LIVE_PRODUCTS = 30;

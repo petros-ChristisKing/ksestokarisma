@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!shop) return { title: "Το κατάστημα δεν βρέθηκε" };
   return {
     title: `${shop.name}${shop.town ? `, ${shop.town.name}` : ""}`,
-    description: `Προσφορές από το ${shop.name}. ${shop.address}${shop.town ? `, ${shop.town.name}` : ""}.`,
+    description: `Προσφορές του καταστήματος ${shop.name}. ${shop.address}${shop.town ? `, ${shop.town.name}` : ""}.`,
   };
 }
 

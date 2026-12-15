@@ -119,7 +119,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   }
   if (endsAt.getTime() <= Date.now()) return { error: "Η ημερομηνία λήξης πρέπει να είναι στο μέλλον." };
   if (endsAt.getTime() > Date.now() + MAX_OFFER_DAYS * 86_400_000)
-    return { error: `Μια προσφορά μπορεί να διαρκεί έως ${MAX_OFFER_DAYS} ημέρες.` };
+    return { error: `Μια προσφορά μπορεί να διαρκεί έως ${MAX_OFFER_DAYS} μέρες.` };
 
   const fields = {
     title,

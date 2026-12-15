@@ -7,7 +7,7 @@ import { getTownsAndCategories } from "@/lib/queries";
 import { Badge, Card } from "@/components/ui/card";
 import { ButtonLink, Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
-import { MAX_LIVE_PRODUCTS } from "@/lib/config";
+import { CONTACT_EMAIL, MAX_LIVE_PRODUCTS } from "@/lib/config";
 import type { Product, Shop } from "@/lib/types";
 import { daysLeft, daysLeftLabel, isLiveProduct, formatDate, formatPrice, photoUrl } from "@/lib/utils";
 import { signOut } from "../eisodos/actions";
@@ -37,8 +37,8 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
         <div className="space-y-1">
           <h1 className="text-2xl font-black">Στοιχεία καταστήματος</h1>
           <p className="text-muted">
-            Αυτά βλέπουν οι πελάτες όταν πατάνε μια προσφορά σας. Τα ελέγχουμε και ενεργοποιούμε το
-            κατάστημα συνήθως μέσα σε μία μέρα.
+            Αυτά βλέπουν οι πελάτες όταν πατάνε μια προσφορά σου. Τα ελέγχουμε και ενεργοποιούμε
+            το κατάστημα, συνήθως μέσα σε μία μέρα.
           </p>
         </div>
         <Card>
@@ -161,7 +161,7 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
 function TopBar({ email, admin }: { email: string; admin: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-      <span>Συνδεδεμένος ως {email}</span>
+      <span>Λογαριασμός: {email}</span>
       <div className="flex items-center gap-3">
         {admin && (
           <Link href="/diaxeirisi" className="font-semibold text-brand hover:underline">
@@ -188,12 +188,20 @@ function StatusText({ shop }: { shop: Shop }) {
   if (shop.status === "pending")
     return (
       <p className="text-sm text-muted">
-        Ελέγχουμε τα στοιχεία σας. Μπορείτε ήδη να ανεβάζετε προσφορές· θα εμφανιστούν μόλις
+        Ελέγχουμε τα στοιχεία σου. Μπορείς ήδη να ανεβάζεις προσφορές· θα εμφανιστούν μόλις
         ενεργοποιηθεί το κατάστημα.
       </p>
     );
   if (shop.status === "suspended")
-    return <p className="text-sm text-muted">Οι προσφορές σας δεν εμφανίζονται. Επικοινωνήστε μαζί μας.</p>;
+    return (
+      <p className="text-sm text-muted">
+        Οι προσφορές σου δεν εμφανίζονται. Γράψε μας στο{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-ink underline">
+          {CONTACT_EMAIL}
+        </a>
+        .
+      </p>
+    );
   if (shop.free_until)
     return (
       <p className="text-sm text-muted">

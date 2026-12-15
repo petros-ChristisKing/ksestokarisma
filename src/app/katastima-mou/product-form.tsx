@@ -56,7 +56,7 @@ export function ProductForm({
         />
       </Field>
 
-      <Field label="Τι είναι;" htmlFor="title" hint="π.χ. Δραπανοκατσάβιδο Bosch 18V με 2 μπαταρίες">
+      <Field label="Όνομα προϊόντος" htmlFor="title" hint="π.χ. Δραπανοκατσάβιδο Bosch 18V με 2 μπαταρίες">
         <Input id="title" name="title" defaultValue={product?.title} required maxLength={150} />
       </Field>
 
@@ -103,7 +103,7 @@ export function ProductForm({
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Κομμάτια (προαιρετικό)" htmlFor="quantity" hint="Άφησέ το κενό αν δεν θες να φαίνεται.">
+        <Field label="Πόσα κομμάτια έχεις (προαιρετικό)" htmlFor="quantity" hint="Άφησέ το κενό αν δεν θες να φαίνεται.">
           <Input
             id="quantity"
             name="quantity"
@@ -113,7 +113,7 @@ export function ProductForm({
             defaultValue={product?.quantity ?? ""}
           />
         </Field>
-        <Field label="Ισχύει μέχρι" htmlFor="ends_at" hint={`Έως ${MAX_OFFER_DAYS} ημέρες από σήμερα.`}>
+        <Field label="Ισχύει μέχρι" htmlFor="ends_at" hint={`Έως ${MAX_OFFER_DAYS} μέρες από σήμερα.`}>
           <Input
             id="ends_at"
             name="ends_at"
@@ -131,8 +131,8 @@ export function ProductForm({
       </Field>
 
       <p className="rounded-lg bg-paper px-3 py-2 text-xs text-muted">
-        Η «παλιά τιμή» πρέπει να είναι η χαμηλότερη τιμή που είχε το προϊόν στο μαγαζί σας τις
-        τελευταίες 30 ημέρες.
+        Η «παλιά τιμή» πρέπει να είναι η χαμηλότερη τιμή που είχε το προϊόν στο μαγαζί σου τις
+        τελευταίες 30 μέρες.
       </p>
 
       <FormMessage error={state?.error} />

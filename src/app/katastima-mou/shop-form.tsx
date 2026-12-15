@@ -52,7 +52,7 @@ export function ShopForm({ shop, towns }: { shop: Shop | null; towns: Town[] }) 
         </Field>
       </div>
 
-      <Field label="Τηλέφωνο" htmlFor="phone" hint="Αυτό θα πατάνε οι πελάτες για να σας καλέσουν.">
+      <Field label="Τηλέφωνο" htmlFor="phone" hint="Σε αυτό το νούμερο θα καλούν οι πελάτες.">
         <Input id="phone" name="phone" type="tel" defaultValue={shop?.phone} required maxLength={30} />
       </Field>
 

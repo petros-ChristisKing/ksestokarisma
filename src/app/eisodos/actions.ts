@@ -39,7 +39,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   }
   if (!data.session) {
     return {
-      success: "Σου στείλαμε email. Πάτα τον σύνδεσμο μέσα και μετά κάνε είσοδο εδώ.",
+      success: "Σου στείλαμε email. Πάτα τον σύνδεσμο που περιέχει και μετά κάνε είσοδο εδώ.",
     };
   }
   redirect("/katastima-mou");

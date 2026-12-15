@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: `${p.title}: ${formatPrice(p.new_price)}`,
     description: `${p.title} από ${formatPrice(p.old_price)} τώρα ${formatPrice(p.new_price)}${
-      p.shop ? ` στο ${p.shop.name}${p.shop.town ? `, ${p.shop.town.name}` : ""}` : ""
+      p.shop ? ` στο κατάστημα ${p.shop.name}${p.shop.town ? `, ${p.shop.town.name}` : ""}` : ""
     }.`,
   };
 }

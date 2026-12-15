@@ -6,15 +6,21 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const priceFormat = new Intl.NumberFormat("el-GR", {
+const wholeEuros = new Intl.NumberFormat("el-GR", {
   style: "currency",
   currency: "EUR",
-  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+const withCents = new Intl.NumberFormat("el-GR", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
+/** 45 € for whole euros, 79,90 € otherwise. */
 export function formatPrice(value: number) {
-  return priceFormat.format(value);
+  return Number.isInteger(value) ? wholeEuros.format(value) : withCents.format(value);
 }
 
 export function photoUrl(path: string | null | undefined) {
