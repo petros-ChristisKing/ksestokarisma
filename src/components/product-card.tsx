@@ -32,7 +32,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         ) : null}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{product.title}</h3>
+        <h3 className="line-clamp-2 break-words text-sm font-semibold leading-snug">{product.title}</h3>
         <div className="mt-auto flex items-baseline gap-2 pt-1">
           <span className="text-lg font-black text-brand">{formatPrice(product.new_price)}</span>
           <span className="text-sm text-muted line-through">{formatPrice(product.old_price)}</span>

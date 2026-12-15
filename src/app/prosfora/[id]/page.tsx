@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarClock, Package } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ShopContact } from "@/components/shop-contact";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { Badge, Card } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button";
 import { daysLeft, daysLeftLabel, formatPrice } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ProductPage({ params }: { params: Params }) {
   const { id } = await params;
   const p = await getProduct(id);
-  if (!p || !p.shop) notFound();
+  if (!p || !p.shop) return <GoneOffer />;
 
   const expired = daysLeft(p.ends_at) <= 0;
   const unavailable = expired || p.is_hidden || p.removed_by_admin || p.shop.status !== "approved";
@@ -88,7 +88,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {p.category.name}
               </Link>
             )}
-            <h1 className="text-2xl font-black leading-tight">{p.title}</h1>
+            <h1 className="break-words text-2xl font-black leading-tight">{p.title}</h1>
           </div>
 
           {unavailable ? (
@@ -133,6 +133,17 @@ export default async function ProductPage({ params }: { params: Params }) {
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Shared links to offers that ended or were removed land here instead of a bare 404. */
+function GoneOffer() {
+  return (
+    <div className="flex flex-col items-center gap-4 py-20 text-center">
+      <p className="text-lg font-semibold">Αυτή η προσφορά δεν υπάρχει πια.</p>
+      <p className="max-w-sm text-muted">Μπορεί να έληξε ή να εξαντλήθηκε. Δες τις προσφορές που ισχύουν τώρα.</p>
+      <ButtonLink href="/">Όλες οι προσφορές</ButtonLink>
     </div>
   );
 }

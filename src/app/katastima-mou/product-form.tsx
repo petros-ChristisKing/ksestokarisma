@@ -6,6 +6,7 @@ import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/fie
 import { PhotoUploader } from "@/components/photo-uploader";
 import { DEFAULT_OFFER_DAYS, MAX_OFFER_DAYS, MAX_PHOTOS } from "@/lib/config";
 import type { Category, Product } from "@/lib/types";
+import { parsePrice } from "@/lib/parse-price";
 import { saveProduct, type FormState } from "./actions";
 
 function isoDate(d: Date) {
@@ -16,10 +17,7 @@ function addDays(n: number) {
   return new Date(Date.now() + n * 86_400_000);
 }
 
-function toNumber(v: string) {
-  const n = Number(v.replace(",", "."));
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
+
 
 export function ProductForm({
   shopId,
@@ -34,8 +32,8 @@ export function ProductForm({
   const [oldPrice, setOldPrice] = useState(product ? String(product.old_price) : "");
   const [newPrice, setNewPrice] = useState(product ? String(product.new_price) : "");
 
-  const o = toNumber(oldPrice);
-  const n = toNumber(newPrice);
+  const o = parsePrice(oldPrice);
+  const n = parsePrice(newPrice);
   const pct = o && n && n < o ? Math.round((1 - n / o) * 100) : null;
 
   const defaultEnd =

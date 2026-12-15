@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { DEFAULT_OFFER_DAYS, MAX_OFFER_DAYS, MAX_PHOTOS, PHOTO_BUCKET } from "@/lib/config";
 import { friendlyDbError } from "@/lib/utils";
+import { parsePrice } from "@/lib/parse-price";
 
 export type FormState = { error?: string; success?: string } | null;
 
@@ -14,9 +15,12 @@ function text(formData: FormData, key: string, max = 2000) {
 }
 
 function price(formData: FormData, key: string) {
-  const raw = String(formData.get(key) ?? "").replace(/\s/g, "").replace(",", ".");
-  const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+  return parsePrice(String(formData.get(key) ?? ""));
+}
+
+/** Only accept photo paths our uploader creates, inside this shop's own folder. */
+function validPhotoPath(shopId: string, path: string) {
+  return new RegExp(`^${shopId}/(p|shop)-[0-9a-f-]{36}\\.(webp|jpg)$`).test(path);
 }
 
 async function myShop() {
@@ -64,7 +68,7 @@ export async function saveShop(_prev: FormState, formData: FormData): Promise<Fo
   }
 
   const photoPath = text(formData, "photo_path", 300) || null;
-  if (photoPath && !photoPath.startsWith(`${shop.id}/`)) return { error: "Μη έγκυρη φωτογραφία." };
+  if (photoPath && !validPhotoPath(shop.id, photoPath)) return { error: "Μη έγκυρη φωτογραφία." };
 
   const { error } = await supabase
     .from("shops")
@@ -100,15 +104,16 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   const photoPaths = formData
     .getAll("photo_paths")
     .map(String)
-    .filter((p) => p.startsWith(`${shop.id}/`))
+    .filter((p) => validPhotoPath(shop.id, p))
     .slice(0, MAX_PHOTOS);
 
   if (title.length < 2) return { error: "Γράψε τι είναι το προϊόν." };
   if (!Number.isInteger(categoryId) || categoryId <= 0) return { error: "Διάλεξε κατηγορία." };
-  if (oldPrice === null) return { error: "Γράψε την παλιά τιμή." };
-  if (newPrice === null) return { error: "Γράψε τη νέα τιμή." };
+  if (oldPrice === null) return { error: "Γράψε σωστά την παλιά τιμή, π.χ. 120 ή 79,90." };
+  if (newPrice === null) return { error: "Γράψε σωστά τη νέα τιμή, π.χ. 120 ή 79,90." };
   if (newPrice >= oldPrice) return { error: "Η νέα τιμή πρέπει να είναι μικρότερη από την παλιά." };
-  if (quantity !== null && !Number.isFinite(quantity)) return { error: "Το πλήθος πρέπει να είναι αριθμός." };
+  if (quantity !== null && (!Number.isFinite(quantity) || quantity > 100_000))
+    return { error: "Τα κομμάτια πρέπει να είναι αριθμός." };
   if (photoPaths.length === 0) return { error: "Βάλε τουλάχιστον μία φωτογραφία." };
 
   let endsAt: Date;
@@ -132,11 +137,12 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     photo_paths: photoPaths,
   };
 
-  const { error } = id
-    ? await supabase.from("products").update(fields).eq("id", id).eq("shop_id", shop.id)
-    : await supabase.from("products").insert({ ...fields, shop_id: shop.id });
+  const { data: saved, error } = id
+    ? await supabase.from("products").update(fields).eq("id", id).eq("shop_id", shop.id).select("id")
+    : await supabase.from("products").insert({ ...fields, shop_id: shop.id }).select("id");
 
   if (error) return { error: friendlyDbError(error.message) };
+  if (!saved?.length) return { error: "Δεν βρέθηκε η προσφορά." };
 
   revalidatePath("/");
   revalidatePath("/katastima-mou");
