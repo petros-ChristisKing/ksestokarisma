@@ -1,0 +1,68 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+import { PHOTO_BUCKET, SUPABASE_URL } from "@/lib/config";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+const priceFormat = new Intl.NumberFormat("el-GR", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+export function formatPrice(value: number) {
+  return priceFormat.format(value);
+}
+
+export function photoUrl(path: string | null | undefined) {
+  if (!path) return null;
+  return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
+}
+
+export function daysLeft(endsAt: string) {
+  const ms = new Date(endsAt).getTime() - Date.now();
+  return Math.max(0, Math.ceil(ms / 86_400_000));
+}
+
+export function daysLeftLabel(endsAt: string) {
+  const d = daysLeft(endsAt);
+  if (d <= 0) return "Έληξε";
+  if (d === 1) return "Λήγει αύριο";
+  return `Λήγει σε ${d} μέρες`;
+}
+
+export function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("el-GR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export function mapsUrl(address: string, town: string) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${address}, ${town}`,
+  )}`;
+}
+
+export function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+/** Turns a Postgres error from our triggers/constraints into a Greek message. */
+export function friendlyDbError(message: string | undefined) {
+  if (!message) return "Κάτι πήγε στραβά. Δοκίμασε ξανά.";
+  if (message.includes("new_price_lower_than_old"))
+    return "Η νέα τιμή πρέπει να είναι μικρότερη από την παλιά.";
+  if (/[Α-Ωα-ω]/.test(message)) return message; // already Greek (from our triggers)
+  if (message.includes("duplicate key") && message.includes("owner_id"))
+    return "Έχεις ήδη καταχωρήσει κατάστημα.";
+  return "Κάτι πήγε στραβά. Δοκίμασε ξανά.";
+}
+
+export function isLiveProduct(p: { is_hidden: boolean; removed_by_admin: boolean; ends_at: string }) {
+  return !p.is_hidden && !p.removed_by_admin && new Date(p.ends_at).getTime() > Date.now();
+}

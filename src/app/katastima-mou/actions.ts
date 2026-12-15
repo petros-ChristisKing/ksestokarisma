@@ -1,0 +1,195 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/supabase/server";
+import { DEFAULT_OFFER_DAYS, MAX_OFFER_DAYS, MAX_PHOTOS, PHOTO_BUCKET } from "@/lib/config";
+import { friendlyDbError } from "@/lib/utils";
+
+export type FormState = { error?: string; success?: string } | null;
+
+function text(formData: FormData, key: string, max = 2000) {
+  const v = String(formData.get(key) ?? "").trim();
+  return v.slice(0, max);
+}
+
+function price(formData: FormData, key: string) {
+  const raw = String(formData.get(key) ?? "").replace(/\s/g, "").replace(",", ".");
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+}
+
+async function myShop() {
+  const { supabase, user } = await getUser();
+  if (!user) redirect("/eisodos");
+  const { data: shop } = await supabase
+    .from("shops")
+    .select("id, status")
+    .eq("owner_id", user.id)
+    .maybeSingle();
+  return { supabase, user, shop };
+}
+
+/* ---------------- Shop ---------------- */
+
+export async function saveShop(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, user, shop } = await myShop();
+
+  const name = text(formData, "name", 120);
+  const address = text(formData, "address", 200);
+  const phone = text(formData, "phone", 30);
+  const townId = Number(formData.get("town_id"));
+  const openingHours = text(formData, "opening_hours", 500) || null;
+  const description = text(formData, "description", 1000) || null;
+
+  if (name.length < 2) return { error: "Γράψε το όνομα του καταστήματος." };
+  if (address.length < 3) return { error: "Γράψε τη διεύθυνση." };
+  if (!Number.isInteger(townId) || townId <= 0) return { error: "Διάλεξε πόλη." };
+  if (phone.replace(/\D/g, "").length < 10) return { error: "Γράψε ένα σωστό τηλέφωνο (10 ψηφία)." };
+
+  const fields = {
+    name,
+    address,
+    phone,
+    town_id: townId,
+    opening_hours: openingHours,
+    description,
+  };
+
+  if (!shop) {
+    const { error } = await supabase.from("shops").insert({ ...fields, owner_id: user.id });
+    if (error) return { error: friendlyDbError(error.message) };
+    revalidatePath("/katastima-mou");
+    redirect("/katastima-mou?neo=1");
+  }
+
+  const photoPath = text(formData, "photo_path", 300) || null;
+  if (photoPath && !photoPath.startsWith(`${shop.id}/`)) return { error: "Μη έγκυρη φωτογραφία." };
+
+  const { error } = await supabase
+    .from("shops")
+    .update({ ...fields, photo_path: photoPath })
+    .eq("id", shop.id);
+  if (error) return { error: friendlyDbError(error.message) };
+
+  revalidatePath("/katastima-mou");
+  revalidatePath(`/katastima/${shop.id}`);
+  return { success: "Τα στοιχεία αποθηκεύτηκαν." };
+}
+
+/* ---------------- Products ---------------- */
+
+function endOfDayAthens(date: string) {
+  // date is YYYY-MM-DD from <input type="date">
+  return new Date(`${date}T23:59:00+02:00`);
+}
+
+export async function saveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, shop } = await myShop();
+  if (!shop) redirect("/katastima-mou");
+
+  const id = text(formData, "id", 40) || null;
+  const title = text(formData, "title", 150);
+  const description = text(formData, "description", 2000) || null;
+  const categoryId = Number(formData.get("category_id"));
+  const oldPrice = price(formData, "old_price");
+  const newPrice = price(formData, "new_price");
+  const qtyRaw = text(formData, "quantity", 10);
+  const quantity = qtyRaw === "" ? null : Math.max(0, Math.floor(Number(qtyRaw)));
+  const endsDate = text(formData, "ends_at", 10);
+  const photoPaths = formData
+    .getAll("photo_paths")
+    .map(String)
+    .filter((p) => p.startsWith(`${shop.id}/`))
+    .slice(0, MAX_PHOTOS);
+
+  if (title.length < 2) return { error: "Γράψε τι είναι το προϊόν." };
+  if (!Number.isInteger(categoryId) || categoryId <= 0) return { error: "Διάλεξε κατηγορία." };
+  if (oldPrice === null) return { error: "Γράψε την παλιά τιμή." };
+  if (newPrice === null) return { error: "Γράψε τη νέα τιμή." };
+  if (newPrice >= oldPrice) return { error: "Η νέα τιμή πρέπει να είναι μικρότερη από την παλιά." };
+  if (quantity !== null && !Number.isFinite(quantity)) return { error: "Το πλήθος πρέπει να είναι αριθμός." };
+  if (photoPaths.length === 0) return { error: "Βάλε τουλάχιστον μία φωτογραφία." };
+
+  let endsAt: Date;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(endsDate)) {
+    endsAt = endOfDayAthens(endsDate);
+  } else {
+    endsAt = new Date(Date.now() + DEFAULT_OFFER_DAYS * 86_400_000);
+  }
+  if (endsAt.getTime() <= Date.now()) return { error: "Η ημερομηνία λήξης πρέπει να είναι στο μέλλον." };
+  if (endsAt.getTime() > Date.now() + MAX_OFFER_DAYS * 86_400_000)
+    return { error: `Μια προσφορά μπορεί να διαρκεί έως ${MAX_OFFER_DAYS} ημέρες.` };
+
+  const fields = {
+    title,
+    description,
+    category_id: categoryId,
+    old_price: oldPrice,
+    new_price: newPrice,
+    quantity,
+    ends_at: endsAt.toISOString(),
+    photo_paths: photoPaths,
+  };
+
+  const { error } = id
+    ? await supabase.from("products").update(fields).eq("id", id).eq("shop_id", shop.id)
+    : await supabase.from("products").insert({ ...fields, shop_id: shop.id });
+
+  if (error) return { error: friendlyDbError(error.message) };
+
+  revalidatePath("/");
+  revalidatePath("/katastima-mou");
+  revalidatePath(`/katastima/${shop.id}`);
+  redirect("/katastima-mou?apothikeftike=1");
+}
+
+export async function setProductHidden(id: string, hidden: boolean) {
+  const { supabase, shop } = await myShop();
+  if (!shop) return { error: "Δεν βρέθηκε κατάστημα." };
+  const { error } = await supabase
+    .from("products")
+    .update({ is_hidden: hidden })
+    .eq("id", id)
+    .eq("shop_id", shop.id);
+  revalidatePath("/katastima-mou");
+  revalidatePath("/");
+  return error ? { error: friendlyDbError(error.message) } : { success: "ok" };
+}
+
+export async function renewProduct(id: string) {
+  const { supabase, shop } = await myShop();
+  if (!shop) return { error: "Δεν βρέθηκε κατάστημα." };
+  const endsAt = new Date(Date.now() + DEFAULT_OFFER_DAYS * 86_400_000).toISOString();
+  const { error } = await supabase
+    .from("products")
+    .update({ ends_at: endsAt })
+    .eq("id", id)
+    .eq("shop_id", shop.id);
+  revalidatePath("/katastima-mou");
+  revalidatePath("/");
+  return error ? { error: friendlyDbError(error.message) } : { success: "ok" };
+}
+
+export async function deleteProduct(id: string) {
+  const { supabase, shop } = await myShop();
+  if (!shop) return { error: "Δεν βρέθηκε κατάστημα." };
+
+  const { data: product } = await supabase
+    .from("products")
+    .select("photo_paths")
+    .eq("id", id)
+    .eq("shop_id", shop.id)
+    .maybeSingle();
+
+  const { error } = await supabase.from("products").delete().eq("id", id).eq("shop_id", shop.id);
+  if (error) return { error: friendlyDbError(error.message) };
+
+  if (product?.photo_paths?.length) {
+    await supabase.storage.from(PHOTO_BUCKET).remove(product.photo_paths);
+  }
+
+  revalidatePath("/katastima-mou");
+  revalidatePath("/");
+  return { success: "ok" };
+}

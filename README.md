@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ξεστοκάρισμα (ksestokarisma.gr)
 
-## Getting Started
+Προσφορές από φυσικά καταστήματα σε Κορινθία και Αργολίδα.
 
-First, run the development server:
+## Stack
+- Next.js (App Router) + Tailwind
+- Supabase: βάση, λογαριασμοί καταστημάτων, φωτογραφίες
+- Cloudflare Workers μέσω OpenNext
 
+## Σελίδες
+| Διαδρομή | Ποιος | Τι κάνει |
+|---|---|---|
+| `/` | Αγοραστής | Όλες οι ενεργές προσφορές, αναζήτηση, φίλτρα πόλης/κατηγορίας, ταξινόμηση |
+| `/prosfora/[id]` | Αγοραστής | Μία προσφορά: φωτογραφίες, τιμές, κλήση, οδηγίες |
+| `/katastima/[id]` | Αγοραστής | Σελίδα καταστήματος με όλες τις προσφορές του |
+| `/eisodos` | Κατάστημα | Εγγραφή / είσοδος |
+| `/katastima-mou` | Κατάστημα | Στοιχεία, λίστα προσφορών, απόκρυψη, ανανέωση, διαγραφή |
+| `/katastima-mou/proion/neo` | Κατάστημα | Νέα προσφορά |
+| `/diaxeirisi` | Εμείς | Έγκριση/αναστολή καταστημάτων, κατέβασμα προσφορών |
+
+## Κανόνες (στη βάση)
+- Νέο κατάστημα = «σε έλεγχο» μέχρι να εγκριθεί.
+- Τα πρώτα 30 εγκεκριμένα: δωρεάν 3 μήνες (μπαίνει αυτόματα στην έγκριση).
+- Έως 30 ενεργές προσφορές ανά κατάστημα.
+- Λήξη: 30 ημέρες εξ ορισμού, έως 90. Μετά κρύβεται αυτόματα.
+- Νέα τιμή < παλιά τιμή.
+
+## Εντολές
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev       # τοπικά
+npm run deploy    # build + ανέβασμα στο Cloudflare
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
