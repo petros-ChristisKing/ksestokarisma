@@ -76,7 +76,7 @@ function EmptyState({ filtered }: { filtered: boolean }) {
           <p className="font-semibold">Οι πρώτες προσφορές έρχονται σύντομα.</p>
           <p className="max-w-sm text-sm text-muted">
             Έχεις μαγαζί στην Κορινθία ή στην Αργολίδα; Τα πρώτα 30 καταστήματα μπαίνουν δωρεάν
-            για 3 μήνες.
+            για 2 μήνες.
           </p>
           <ButtonLink href="/katastima-mou" size="sm">
             Γράψε το μαγαζί σου

@@ -37,7 +37,7 @@ export default function ComingSoonPage() {
           <Store className="mt-0.5 h-6 w-6 shrink-0 text-brand" aria-hidden />
           <div>
             <p className="font-bold">Για καταστήματα</p>
-            <p className="text-sm text-muted">Τα πρώτα 30 μαγαζιά μπαίνουν δωρεάν για 3 μήνες.</p>
+            <p className="text-sm text-muted">Τα πρώτα 30 μαγαζιά μπαίνουν δωρεάν για 2 μήνες.</p>
           </div>
         </div>
       </div>

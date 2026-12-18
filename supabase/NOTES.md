@@ -14,3 +14,5 @@ Rules enforced in the database (not just the website):
 - new price < old price; end date in the future and at most 90 days away
 - shops only touch their own shop, offers and photo folder
 - shoppers only see approved shops and live offers
+
+5. `free_period_two_months`: founding shops now get 2 months free from approval (was 3). Existing founding shops recalculated.

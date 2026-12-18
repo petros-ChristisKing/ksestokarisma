@@ -15,7 +15,7 @@ export default async function LoginPage() {
       <div className="space-y-2 text-center">
         <h1 className="text-2xl font-black">Βάλε τις προσφορές του μαγαζιού σου online</h1>
         <p className="text-muted">
-          Τα πρώτα 30 καταστήματα μπαίνουν <strong className="text-ink">δωρεάν για 3 μήνες</strong>.
+          Τα πρώτα 30 καταστήματα μπαίνουν <strong className="text-ink">δωρεάν για 2 μήνες</strong>.
           Μετά, 15€ τον μήνα.
         </p>
       </div>
