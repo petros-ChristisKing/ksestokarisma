@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/katastima-mou", "/diaxeirisi", "/eisodos", "/auth"],
+      disallow: ["/katastima-mou", "/diaxeirisi", "/eisodos", "/auth", "/*?q=", "/*&q="],
     },
     sitemap: "https://ksestokarisma.gr/sitemap.xml",
   };

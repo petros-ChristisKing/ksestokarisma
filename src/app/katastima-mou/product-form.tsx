@@ -77,7 +77,8 @@ export function ProductForm({
       </Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Χαμηλότερη τιμή 30 ημερών (€)" htmlFor="old_price">
+        <Field label="Τιμή πριν την έκπτωση (€)"
+          hint="Η χαμηλότερη των 30 ημερών πριν την έκπτωση." htmlFor="old_price">
           <Input
             id="old_price"
             name="old_price"
@@ -107,8 +108,8 @@ export function ProductForm({
       <label className="flex items-start gap-3 rounded-xl border border-line bg-paper p-3 text-sm">
         <input type="checkbox" name="prior_price_ok" required className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
         <span>
-          Η παλιά τιμή είναι η <strong>χαμηλότερη τιμή</strong> που είχε το προϊόν στο μαγαζί τις{" "}
-          <strong>τελευταίες 30 ημέρες</strong>, όπως ορίζει ο νόμος για τις εκπτώσεις.
+          Η τιμή πριν την έκπτωση είναι η <strong>χαμηλότερη τιμή</strong> που είχε το προϊόν στο μαγαζί τις{" "}
+          <strong>30 ημέρες πριν ξεκινήσει η έκπτωση</strong>, όπως ορίζει ο νόμος.
         </span>
       </label>
 
@@ -139,11 +140,6 @@ export function ProductForm({
       <Field label="Περιγραφή (προαιρετικό)" htmlFor="description">
         <Textarea id="description" name="description" defaultValue={product?.description ?? ""} maxLength={2000} rows={4} />
       </Field>
-
-      <p className="rounded-lg bg-paper px-3 py-2 text-sm text-muted">
-        Η «παλιά τιμή» πρέπει να είναι η χαμηλότερη τιμή που είχε το προϊόν στο μαγαζί σου τις
-        τελευταίες 30 μέρες.
-      </p>
 
       <FormMessage error={state?.error} />
       <Button type="submit" disabled={pending} className="w-full sm:w-auto">

@@ -116,7 +116,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     return { error: "Τα κομμάτια πρέπει να είναι αριθμός." };
   if (photoPaths.length === 0) return { error: "Βάλε τουλάχιστον μία φωτογραφία." };
   if (formData.get("prior_price_ok") !== "on")
-    return { error: "Επιβεβαίωσε ότι η παλιά τιμή είναι η χαμηλότερη των τελευταίων 30 ημερών." };
+    return { error: "Επιβεβαίωσε ότι η τιμή πριν την έκπτωση είναι η χαμηλότερη των 30 ημερών πριν την έκπτωση." };
 
   let endsAt: Date;
   if (/^\d{4}-\d{2}-\d{2}$/.test(endsDate)) {

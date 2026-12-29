@@ -27,8 +27,8 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           // Other sites see only that the visitor came from ksestokarisma.gr, not the full page.
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // No camera or microphone; location only for our own «Κοντά μου» later.
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), interest-cohort=()" },
+          // Camera only for our own photo uploads; no microphone; location only for our own «Κοντά μου» later.
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(self), interest-cohort=()" },
         ],
       },
     ];

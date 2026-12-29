@@ -132,7 +132,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {p.discount_pct ? <Badge tone="accent" className="mb-1.5 text-sm">−{p.discount_pct}%</Badge> : null}
               </div>
               <p className="text-sm text-muted">
-                Χαμηλότερη τιμή των τελευταίων 30 ημερών: {formatPrice(p.old_price)}
+                Χαμηλότερη τιμή των 30 ημερών πριν την έκπτωση: {formatPrice(p.old_price)}
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                 <span className="inline-flex items-center gap-1">

@@ -49,7 +49,8 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const filtered = Boolean(town || category || q);
 
   // Searches that find nothing tell us which shops to sign up next. Words only, nothing about the person.
-  if (q && products.length === 0) await supabase.from("search_misses").insert({ q: q.slice(0, 100) });
+  // Only when the words alone found nothing, not when a town or category narrowed it.
+  if (q && !town && !category && products.length === 0) await supabase.from("search_misses").insert({ q: q.slice(0, 100) });
 
   const siteLd = {
     "@context": "https://schema.org",
