@@ -18,6 +18,17 @@ function isOpen(pathname: string) {
 }
 
 export async function proxy(request: NextRequest) {
+  // One address only: www.ksestokarisma.gr → ksestokarisma.gr. Otherwise logins and
+  // password-reset links made on one address don't work on the other.
+  const host = request.headers.get("host") ?? "";
+  if (host.startsWith("www.")) {
+    const to = request.nextUrl.clone();
+    to.host = host.slice(4);
+    to.protocol = "https:";
+    to.port = "";
+    return NextResponse.redirect(to, 308);
+  }
+
   // If Supabase sends a password-reset link back to the home page instead of /auth/callback,
   // pass the code on. Sign-ups never produce codes here, so a code means a reset.
   const code = request.nextUrl.searchParams.get("code");
