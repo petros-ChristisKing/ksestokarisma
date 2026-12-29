@@ -37,7 +37,7 @@ interface AdminProduct {
 
 export default async function AdminPage() {
   const { supabase, user } = await getUser();
-  if (!user) redirect("/eisodos");
+  if (!user) redirect("/eisodos?tropos=eisodos");
   if (!(await isAdmin())) notFound();
 
   const [{ data: shopsData }, { data: productsData }] = await Promise.all([

@@ -6,8 +6,8 @@ import { Field, FormMessage, Input } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { signIn, signUp, type AuthState } from "./actions";
 
-export function AuthForm() {
-  const [mode, setMode] = useState<"signin" | "signup">("signup");
+export function AuthForm({ startMode = "signup" }: { startMode?: "signin" | "signup" }) {
+  const [mode, setMode] = useState<"signin" | "signup">(startMode);
   const [signInState, signInAction, signingIn] = useActionState<AuthState, FormData>(signIn, null);
   const [signUpState, signUpAction, signingUp] = useActionState<AuthState, FormData>(signUp, null);
 
