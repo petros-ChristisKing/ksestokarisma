@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getUser } from "@/lib/supabase/server";
+import { getUser, isAdmin } from "@/lib/supabase/server";
 import { DEFAULT_OFFER_DAYS, MAX_OFFER_DAYS, MAX_PHOTOS, PHOTO_BUCKET } from "@/lib/config";
 import { friendlyDbError, thumbPath } from "@/lib/utils";
 import { parsePrice } from "@/lib/parse-price";
@@ -83,9 +83,12 @@ export async function saveShop(_prev: FormState, formData: FormData): Promise<Fo
 
 /* ---------------- Products ---------------- */
 
+/** 23:59 Greek time on the given YYYY-MM-DD, in winter (UTC+2) and in summer (UTC+3). */
 function endOfDayAthens(date: string) {
-  // date is YYYY-MM-DD from <input type="date">
-  return new Date(`${date}T23:59:00+02:00`);
+  const asUtc = new Date(`${date}T23:59:00Z`);
+  const inAthens = new Date(asUtc.toLocaleString("en-US", { timeZone: "Europe/Athens" }));
+  const inUtc = new Date(asUtc.toLocaleString("en-US", { timeZone: "UTC" }));
+  return new Date(asUtc.getTime() - (inAthens.getTime() - inUtc.getTime()));
 }
 
 export async function saveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -212,6 +215,9 @@ const LEAVE_REASONS = ["no_customers", "too_expensive", "too_hard", "closing", "
 export async function deleteMyAccount(_prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase, shop } = await myShop();
   if (!shop) return { error: "Δεν βρέθηκε κατάστημα." };
+
+  // Admin accounts are refused by the database; check first so no photos are deleted for nothing.
+  if (await isAdmin()) return { error: "Λογαριασμός διαχειριστή: δεν διαγράφεται από εδώ." };
 
   const typed = text(formData, "confirm_name", 200);
   if (typed.toLocaleLowerCase("el") !== String(shop.name).trim().toLocaleLowerCase("el"))
