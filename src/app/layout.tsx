@@ -2,15 +2,17 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { shareMetadata } from "@/lib/seo";
+
+const title = "Ξεστοκάρισμα | Προσφορές από τα μαγαζιά της περιοχής σου";
+const description =
+  "Προσφορές και ξεστοκαρίσματα από φυσικά καταστήματα σε Κορινθία και Αργολίδα. Δες την τιμή, πήγαινε στο μαγαζί.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ksestokarisma.gr"),
-  title: {
-    default: "Ξεστοκάρισμα | Προσφορές από τα μαγαζιά της περιοχής σου",
-    template: "%s | Ξεστοκάρισμα",
-  },
-  description:
-    "Προσφορές και ξεστοκαρίσματα από φυσικά καταστήματα σε Κορινθία και Αργολίδα. Δες την τιμή, πήγαινε στο μαγαζί.",
+  title: { default: title, template: "%s | Ξεστοκάρισμα" },
+  description,
+  ...shareMetadata({ title, description, path: "/", canonical: false }),
 };
 
 export const viewport: Viewport = {

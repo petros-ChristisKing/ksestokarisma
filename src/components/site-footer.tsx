@@ -8,11 +8,17 @@ export function SiteFooter() {
           <span className="font-bold text-ink">ξεστοκάρισμα</span> · Προσφορές από τα μαγαζιά
           της Κορινθίας και της Αργολίδας
         </p>
-        <div className="flex gap-4">
-          <Link href="/katastima-mou" className="font-semibold text-brand hover:underline">
+        <nav className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href="/pos-leitourgei" className="hover:text-ink hover:underline">
+            Πώς λειτουργεί
+          </Link>
+          <Link href="/epikoinonia" className="hover:text-ink hover:underline">
+            Επικοινωνία
+          </Link>
+          <Link href="/eisodos" className="font-semibold text-brand hover:underline">
             Έχεις μαγαζί; Γράψου
           </Link>
-        </div>
+        </nav>
       </div>
     </footer>
   );

@@ -29,9 +29,12 @@ body {
   font-family: var(--font-sans);
 }
 
-input,
-select,
-textarea,
-button {
-  font: inherit;
+/* In the base layer, so classes like font-semibold on a button still win. */
+@layer base {
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
 }

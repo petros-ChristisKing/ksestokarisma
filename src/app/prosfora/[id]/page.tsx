@@ -6,7 +6,9 @@ import { ShopContact } from "@/components/shop-contact";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { Badge, Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
-import { daysLeftLabel, isExpired, formatPrice } from "@/lib/utils";
+import { ShareButtons } from "@/components/share-buttons";
+import { daysLeftLabel, isExpired, formatPrice, photoUrl } from "@/lib/utils";
+import { shareMetadata } from "@/lib/seo";
 
 type Params = Promise<{ id: string }>;
 
@@ -52,12 +54,14 @@ interface ProductDetail {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
   const p = await getProduct(id);
-  if (!p) return { title: "Η προσφορά δεν βρέθηκε" };
+  if (!p) return { title: "Η προσφορά δεν βρέθηκε", robots: { index: false } };
+  const where = p.shop ? ` στο ${p.shop.name}${p.shop.town ? `, ${p.shop.town.name}` : ""}` : "";
+  const title = `${p.title}: ${formatPrice(p.new_price)}${p.discount_pct ? ` (−${p.discount_pct}%)` : ""}`;
+  const description = `Από ${formatPrice(p.old_price)} τώρα ${formatPrice(p.new_price)}${where}.`;
   return {
-    title: `${p.title}: ${formatPrice(p.new_price)}`,
-    description: `${p.title} από ${formatPrice(p.old_price)} τώρα ${formatPrice(p.new_price)}${
-      p.shop ? ` στο κατάστημα ${p.shop.name}${p.shop.town ? `, ${p.shop.town.name}` : ""}` : ""
-    }.`,
+    title,
+    description,
+    ...shareMetadata({ title, description, path: `/prosfora/${p.id}`, image: photoUrl(p.photo_paths[0]) }),
   };
 }
 
@@ -127,6 +131,13 @@ export default async function ProductPage({ params }: { params: Params }) {
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-muted">Πού θα το βρεις</p>
             <ShopContact shop={p.shop} />
           </Card>
+
+          {!unavailable && (
+            <ShareButtons
+              path={`/prosfora/${p.id}`}
+              text={`${p.title}: ${formatPrice(p.new_price)} αντί ${formatPrice(p.old_price)} στο ${p.shop.name}${p.shop.town ? `, ${p.shop.town.name}` : ""}.`}
+            />
+          )}
 
           <p className="text-xs text-muted">
             Η τιμή και η διαθεσιμότητα δίνονται από το κατάστημα. Καλό είναι να τηλεφωνήσεις πριν πας.

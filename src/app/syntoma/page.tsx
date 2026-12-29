@@ -42,9 +42,14 @@ export default function ComingSoonPage() {
         </div>
       </div>
 
-      <ButtonLink href="/eisodos" size="lg">
-        Έχεις μαγαζί; Γράψου τώρα
-      </ButtonLink>
+      <div className="flex flex-wrap justify-center gap-3">
+        <ButtonLink href="/eisodos" size="lg">
+          Έχεις μαγαζί; Γράψου τώρα
+        </ButtonLink>
+        <ButtonLink href="/pos-leitourgei" size="lg" variant="secondary">
+          Πώς λειτουργεί
+        </ButtonLink>
+      </div>
     </div>
   );
 }

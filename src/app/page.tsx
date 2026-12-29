@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PackageOpen } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,8 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 function one(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
 }
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
@@ -78,7 +81,7 @@ function EmptyState({ filtered }: { filtered: boolean }) {
             Έχεις μαγαζί στην Κορινθία ή στην Αργολίδα; Τα πρώτα 30 καταστήματα μπαίνουν δωρεάν
             για 2 μήνες.
           </p>
-          <ButtonLink href="/katastima-mou" size="sm">
+          <ButtonLink href="/eisodos" size="sm">
             Γράψε το μαγαζί σου
           </ButtonLink>
         </>

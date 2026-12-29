@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input } from "@/components/ui/field";
@@ -60,6 +61,13 @@ export function AuthForm({ startMode = "signup" }: { startMode?: "signin" | "sig
         <Button type="submit" className="w-full" disabled={pending}>
           {pending ? "Μισό λεπτό…" : isSignup ? "Δημιουργία λογαριασμού" : "Είσοδος"}
         </Button>
+        {!isSignup && (
+          <p className="text-center text-sm">
+            <Link href="/eisodos/xechasa" className="font-semibold text-muted hover:text-brand hover:underline">
+              Ξέχασες τον κωδικό;
+            </Link>
+          </p>
+        )}
       </form>
     </div>
   );

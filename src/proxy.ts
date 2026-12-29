@@ -2,15 +2,32 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { COMING_SOON, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/config";
 
-// Pages anyone can open while the site is "coming soon":
-// the holding page itself, and the shop sign-up / shop area.
-const OPEN_DURING_COMING_SOON = ["/syntoma", "/eisodos", "/katastima-mou"];
+// Pages anyone can open while the site is "coming soon": the holding page, the shop
+// sign-up and shop area, the email-link landing, and the pages shops read before joining.
+const OPEN_DURING_COMING_SOON = [
+  "/syntoma",
+  "/eisodos",
+  "/katastima-mou",
+  "/auth",
+  "/pos-leitourgei",
+  "/epikoinonia",
+];
 
 function isOpen(pathname: string) {
   return OPEN_DURING_COMING_SOON.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 export async function proxy(request: NextRequest) {
+  // If Supabase sends a password-reset link back to the home page instead of /auth/callback,
+  // pass the code on. Sign-ups never produce codes here, so a code means a reset.
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && request.nextUrl.pathname === "/") {
+    const to = new URL("/auth/callback", request.url);
+    to.searchParams.set("code", code);
+    to.searchParams.set("next", "/eisodos/neos-kodikos");
+    return NextResponse.redirect(to);
+  }
+
   let response = NextResponse.next({ request });
   const hasSessionCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
 
@@ -45,5 +62,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.png|apple-icon.png|robots.txt|sitemap.xml|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|icon.png|apple-icon.png|og.png|robots.txt|sitemap.xml|favicon.ico).*)"],
 };

@@ -21,7 +21,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 export default async function MyShopPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const { supabase, user } = await getUser();
-  if (!user) redirect("/eisodos");
+  if (!user) redirect("/eisodos?tropos=eisodos");
 
   const [{ data: shopData }, admin] = await Promise.all([
     supabase.from("shops").select("*").eq("owner_id", user.id).maybeSingle(),
@@ -34,6 +34,7 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
     return (
       <div className="mx-auto max-w-2xl space-y-6">
         <TopBar email={user.email ?? ""} admin={admin} />
+        {sp.kodikos && <FormMessage success="Ο νέος σου κωδικός αποθηκεύτηκε." />}
         <div className="space-y-1">
           <h1 className="text-2xl font-black">Στοιχεία καταστήματος</h1>
           <p className="text-muted">
@@ -62,6 +63,7 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
     <div className="space-y-6">
       <TopBar email={user.email ?? ""} admin={admin} />
 
+      {sp.kodikos && <FormMessage success="Ο νέος σου κωδικός αποθηκεύτηκε." />}
       {sp.neo && (
         <FormMessage success="Το κατάστημα καταχωρήθηκε. Μπορείς ήδη να ανεβάζεις προσφορές· θα φανούν μόλις το εγκρίνουμε." />
       )}

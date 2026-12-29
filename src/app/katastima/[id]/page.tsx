@@ -6,7 +6,9 @@ import { asCards, liveProducts } from "@/lib/queries";
 import { ProductGrid } from "@/components/product-card";
 import { ShopContact } from "@/components/shop-contact";
 import { Card } from "@/components/ui/card";
+import { ShareButtons } from "@/components/share-buttons";
 import { photoUrl } from "@/lib/utils";
+import { shareMetadata } from "@/lib/seo";
 
 type Params = Promise<{ id: string }>;
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -35,10 +37,13 @@ async function getShop(id: string) {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
   const shop = await getShop(id);
-  if (!shop) return { title: "Το κατάστημα δεν βρέθηκε" };
+  if (!shop) return { title: "Το κατάστημα δεν βρέθηκε", robots: { index: false } };
+  const title = `${shop.name}${shop.town ? `, ${shop.town.name}` : ""}`;
+  const description = `Προσφορές του καταστήματος ${shop.name}. ${shop.address}${shop.town ? `, ${shop.town.name}` : ""}.`;
   return {
-    title: `${shop.name}${shop.town ? `, ${shop.town.name}` : ""}`,
-    description: `Προσφορές του καταστήματος ${shop.name}. ${shop.address}${shop.town ? `, ${shop.town.name}` : ""}.`,
+    title,
+    description,
+    ...shareMetadata({ title, description, path: `/katastima/${shop.id}`, image: photoUrl(shop.photo_path) }),
   };
 }
 
@@ -76,9 +81,15 @@ export default async function ShopPage({ params }: { params: Params }) {
           </div>
           {shop.description && <p className="whitespace-pre-line">{shop.description}</p>}
         </div>
-        <Card>
-          <ShopContact shop={shop} showName={false} />
-        </Card>
+        <div className="space-y-4">
+          <Card>
+            <ShopContact shop={shop} showName={false} />
+          </Card>
+          <ShareButtons
+            path={`/katastima/${shop.id}`}
+            text={`Δες τις προσφορές του ${shop.name}${shop.town ? `, ${shop.town.name}` : ""}.`}
+          />
+        </div>
       </div>
 
       <section className="space-y-3">
