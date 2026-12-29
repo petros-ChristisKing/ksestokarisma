@@ -11,6 +11,7 @@ const OPEN_DURING_COMING_SOON = [
   "/auth",
   "/pos-leitourgei",
   "/epikoinonia",
+  "/erotiseis",
 ];
 
 function isOpen(pathname: string) {
@@ -73,5 +74,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.png|apple-icon.png|og.png|robots.txt|sitemap.xml|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|icon.png|apple-icon.png|og.png|\\.well-known|robots.txt|sitemap.xml|favicon.ico).*)"],
 };

@@ -7,6 +7,7 @@ import { getTownsAndCategories } from "@/lib/queries";
 import { Card } from "@/components/ui/card";
 import type { Shop } from "@/lib/types";
 import { ShopForm } from "../shop-form";
+import { DeleteAccount } from "./delete-account";
 
 export const metadata: Metadata = { title: "Στοιχεία καταστήματος" };
 
@@ -27,6 +28,7 @@ export default async function ShopDetailsPage() {
       <Card>
         <ShopForm shop={data as Shop} towns={towns} />
       </Card>
+      <DeleteAccount shopName={(data as Shop).name} />
     </div>
   );
 }

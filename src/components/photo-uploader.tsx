@@ -78,7 +78,7 @@ export function PhotoUploader({
           <div key={p} className="relative h-24 w-24 overflow-hidden rounded-xl border border-line bg-paper">
             <Thumb path={p} lazy={false} className="h-full w-full object-cover" />
             {i === 0 && max > 1 && (
-              <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1.5 text-[10px] font-bold text-white">
+              <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1.5 text-sm font-bold text-white">
                 Κύρια
               </span>
             )}
@@ -102,7 +102,7 @@ export function PhotoUploader({
             {busy ? (
               <Loader2 className="h-6 w-6 animate-spin" aria-label="Ανεβαίνει" />
             ) : (
-              <span className="flex flex-col items-center gap-1 text-xs font-semibold">
+              <span className="flex flex-col items-center gap-1 text-sm font-semibold">
                 <Camera className="h-6 w-6" aria-hidden />
                 {paths.length === 0 ? "Φωτογραφία" : max === 1 ? "Αλλαγή" : "Προσθήκη"}
               </span>
@@ -118,7 +118,7 @@ export function PhotoUploader({
         className="hidden"
         onChange={(e) => onFiles(e.target.files)}
       />
-      {max > 1 && <p className="text-xs text-muted">Έως {max} φωτογραφίες. Η πρώτη εμφανίζεται στη λίστα.</p>}
+      {max > 1 && <p className="text-sm text-muted">Έως {max} φωτογραφίες. Η πρώτη εμφανίζεται στη λίστα.</p>}
       {error && <p className="text-sm text-brand-dark">{error}</p>}
     </div>
   );

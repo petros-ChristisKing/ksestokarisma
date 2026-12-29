@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/pos-leitourgei`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/erotiseis`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/epikoinonia`, changeFrequency: "yearly", priority: 0.3 },
     ...(shops ?? []).map((s) => ({
       url: `${SITE_URL}/katastima/${s.id}`,

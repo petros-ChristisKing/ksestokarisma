@@ -1,0 +1,17 @@
+# GitHub checks the code libraries every week and opens a ready-made update
+# when a newer or safer version exists. Small updates come grouped in one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

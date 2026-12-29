@@ -25,3 +25,10 @@ export async function setProductRemoved(id: string, removed: boolean) {
   revalidatePath("/");
   return error ? { error: error.message } : { success: "ok" };
 }
+
+export async function resolveReport(id: string) {
+  const supabase = await requireAdmin();
+  const { error } = await supabase.from("reports").update({ resolved_at: new Date().toISOString() }).eq("id", id);
+  revalidatePath("/diaxeirisi");
+  return error ? { error: error.message } : { success: "ok" };
+}

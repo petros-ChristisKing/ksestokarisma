@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import type { ShopStatus } from "@/lib/types";
-import { setProductRemoved, setShopStatus } from "./actions";
+import { resolveReport, setProductRemoved, setShopStatus } from "./actions";
 
 export function ShopStatusButtons({ id, status }: { id: string; status: ShopStatus }) {
   const [pending, start] = useTransition();
@@ -45,6 +45,15 @@ export function ProductRemoveButton({ id, removed }: { id: string; removed: bool
       onClick={() => start(async () => { await setProductRemoved(id, !removed); })}
     >
       {removed ? "Επαναφορά" : "Κατέβασμα"}
+    </Button>
+  );
+}
+
+export function ResolveReportButton({ id }: { id: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <Button size="sm" variant="secondary" disabled={pending} onClick={() => start(async () => { await resolveReport(id); })}>
+      Έγινε
     </Button>
   );
 }

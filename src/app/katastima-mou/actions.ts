@@ -28,7 +28,7 @@ async function myShop() {
   if (!user) redirect("/eisodos");
   const { data: shop } = await supabase
     .from("shops")
-    .select("id, status")
+    .select("id, status, name")
     .eq("owner_id", user.id)
     .maybeSingle();
   return { supabase, user, shop };
@@ -115,6 +115,8 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   if (quantity !== null && (!Number.isFinite(quantity) || quantity > 100_000))
     return { error: "Τα κομμάτια πρέπει να είναι αριθμός." };
   if (photoPaths.length === 0) return { error: "Βάλε τουλάχιστον μία φωτογραφία." };
+  if (formData.get("prior_price_ok") !== "on")
+    return { error: "Επιβεβαίωσε ότι η παλιά τιμή είναι η χαμηλότερη των τελευταίων 30 ημερών." };
 
   let endsAt: Date;
   if (/^\d{4}-\d{2}-\d{2}$/.test(endsDate)) {
@@ -132,6 +134,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     category_id: categoryId,
     old_price: oldPrice,
     new_price: newPrice,
+    prior_price_confirmed_at: new Date().toISOString(),
     quantity,
     ends_at: endsAt.toISOString(),
     photo_paths: photoPaths,
@@ -201,4 +204,36 @@ export async function deleteProduct(id: string) {
   revalidatePath("/katastima-mou");
   revalidatePath("/");
   return { success: "ok" };
+}
+
+const LEAVE_REASONS = ["no_customers", "too_expensive", "too_hard", "closing", "other"];
+
+/** The shop owner deletes everything: photos, offers, shop and login. Cannot be undone. */
+export async function deleteMyAccount(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, shop } = await myShop();
+  if (!shop) return { error: "Δεν βρέθηκε κατάστημα." };
+
+  const typed = text(formData, "confirm_name", 200);
+  if (typed.toLocaleLowerCase("el") !== String(shop.name).trim().toLocaleLowerCase("el"))
+    return { error: "Γράψε το όνομα του καταστήματος ακριβώς όπως φαίνεται, για επιβεβαίωση." };
+
+  const reason = text(formData, "leave_reason", 30);
+  if (LEAVE_REASONS.includes(reason)) {
+    await supabase.from("leave_reasons").insert({ reason });
+  }
+
+  // Photos first (both sizes), while the login still owns the folder.
+  const { data: files } = await supabase.storage.from(PHOTO_BUCKET).list(shop.id, { limit: 1000 });
+  if (files?.length) {
+    await supabase.storage.from(PHOTO_BUCKET).remove(files.map((f) => `${shop.id}/${f.name}`));
+  }
+
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    if (error.message.includes("admin_cannot_self_delete"))
+      return { error: "Λογαριασμός διαχειριστή: δεν διαγράφεται από εδώ." };
+    return { error: "Δεν έγινε η διαγραφή. Δοκίμασε ξανά ή γράψε μας." };
+  }
+  await supabase.auth.signOut();
+  redirect("/?diagrafi=1");
 }

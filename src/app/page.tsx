@@ -6,6 +6,9 @@ import { asCards, getTownsAndCategories, liveProducts } from "@/lib/queries";
 import { Filters } from "@/components/filters";
 import { ProductGrid } from "@/components/product-card";
 import { ButtonLink } from "@/components/ui/button";
+import { JsonLd } from "@/components/json-ld";
+import { FormMessage } from "@/components/ui/field";
+import { SITE_URL } from "@/lib/seo";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -30,7 +33,11 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   if (town && /^\d+$/.test(town)) query = query.eq("shop.town_id", Number(town));
   const category = categories.find((c) => c.slug === categorySlug);
   if (category) query = query.eq("category_id", category.id);
-  if (q) query = query.ilike("title", `%${q.replace(/[%_,()]/g, " ")}%`);
+  if (q) {
+    // The database folds accents, case and Greeklish the same way for the search words and the offers.
+    const { data: words } = await supabase.rpc("search_words", { q });
+    for (const w of (words as string[] | null) ?? []) query = query.ilike("search_key", `%${w}%`);
+  }
 
   if (sort === "ekptosi") query = query.order("discount_pct", { ascending: false });
   else if (sort === "fthinotera") query = query.order("new_price", { ascending: true });
@@ -41,14 +48,35 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const products = asCards(data);
   const filtered = Boolean(town || category || q);
 
+  // Searches that find nothing tell us which shops to sign up next. Words only, nothing about the person.
+  if (q && products.length === 0) await supabase.from("search_misses").insert({ q: q.slice(0, 100) });
+
+  const siteLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Ξεστοκάρισμα",
+    url: `${SITE_URL}/`,
+    inLanguage: "el",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${SITE_URL}/?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   return (
     <div className="space-y-6">
+      <JsonLd data={siteLd} />
       <section className="space-y-1">
         <h1 className="text-2xl font-black leading-tight sm:text-3xl">
           Προσφορές από τα μαγαζιά της περιοχής σου
         </h1>
         <p className="text-muted">Κορινθία και Αργολίδα. Βρες την προσφορά, πήγαινε στο μαγαζί.</p>
       </section>
+
+      {sp.diagrafi && (
+        <FormMessage success="Ο λογαριασμός σου διαγράφηκε. Ευχαριστούμε που ήσουν μαζί μας." />
+      )}
 
       <Suspense>
         <Filters towns={towns} categories={categories} />

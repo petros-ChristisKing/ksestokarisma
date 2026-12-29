@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, Package } from "lucide-react";
+import { ArrowLeft, CalendarClock, Navigation, Package, Phone } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ShopContact } from "@/components/shop-contact";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { Badge, Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { ShareButtons } from "@/components/share-buttons";
-import { daysLeftLabel, isExpired, formatPrice, photoUrl } from "@/lib/utils";
+import { cn, daysLeftLabel, isExpired, formatPrice, mapsUrl, photoUrl, telHref } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import { JsonLd } from "@/components/json-ld";
+import { SITE_URL } from "@/lib/seo";
+import { ReportForm } from "./report-form";
 import { shareMetadata } from "@/lib/seo";
 
 type Params = Promise<{ id: string }>;
@@ -73,8 +77,28 @@ export default async function ProductPage({ params }: { params: Params }) {
   const expired = isExpired(p.ends_at);
   const unavailable = expired || p.is_hidden || p.removed_by_admin || p.shop.status !== "approved";
 
+  const town = p.shop.town?.name ?? "";
+  const productLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.title,
+    description: p.description ?? undefined,
+    image: p.photo_paths.map((x) => photoUrl(x)),
+    category: p.category?.name,
+    url: `${SITE_URL}/prosfora/${p.id}`,
+    offers: {
+      "@type": "Offer",
+      price: p.new_price.toFixed(2),
+      priceCurrency: "EUR",
+      priceValidUntil: p.ends_at.slice(0, 10),
+      availability: unavailable || p.quantity === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStoreOnly",
+      seller: { "@type": "Store", name: p.shop.name, telephone: p.shop.phone, address: { "@type": "PostalAddress", streetAddress: p.shop.address, addressLocality: town, addressCountry: "GR" } },
+    },
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-20 md:pb-0">
+      <JsonLd data={productLd} />
       <Link href="/" className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Όλες οι προσφορές
       </Link>
@@ -107,6 +131,9 @@ export default async function ProductPage({ params }: { params: Params }) {
                 <span className="pb-1 text-lg text-muted line-through">{formatPrice(p.old_price)}</span>
                 {p.discount_pct ? <Badge tone="accent" className="mb-1.5 text-sm">−{p.discount_pct}%</Badge> : null}
               </div>
+              <p className="text-sm text-muted">
+                Χαμηλότερη τιμή των τελευταίων 30 ημερών: {formatPrice(p.old_price)}
+              </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                 <span className="inline-flex items-center gap-1">
                   <CalendarClock className="h-4 w-4" aria-hidden /> {daysLeftLabel(p.ends_at)}
@@ -128,7 +155,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           {p.description && <p className="whitespace-pre-line text-ink/90">{p.description}</p>}
 
           <Card>
-            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-muted">Πού θα το βρεις</p>
+            <p className="mb-3 text-sm font-bold uppercase tracking-wide text-muted">Πού θα το βρεις</p>
             <ShopContact shop={p.shop} />
           </Card>
 
@@ -139,11 +166,29 @@ export default async function ProductPage({ params }: { params: Params }) {
             />
           )}
 
-          <p className="text-xs text-muted">
+          <ReportForm productId={p.id} />
+
+          <p className="text-sm text-muted">
             Η τιμή και η διαθεσιμότητα δίνονται από το κατάστημα. Καλό είναι να τηλεφωνήσεις πριν πας.
           </p>
         </div>
       </div>
+
+      {!unavailable && (
+        <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-line bg-white/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+          <a href={telHref(p.shop.phone)} className={cn(buttonVariants({ variant: "primary", size: "lg" }), "h-14")}>
+            <Phone className="h-5 w-5" aria-hidden /> Κλήση
+          </a>
+          <a
+            href={mapsUrl(p.shop.address, town)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "h-14")}
+          >
+            <Navigation className="h-5 w-5" aria-hidden /> Οδηγίες
+          </a>
+        </div>
+      )}
     </div>
   );
 }

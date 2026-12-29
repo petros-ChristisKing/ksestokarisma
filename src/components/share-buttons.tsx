@@ -33,7 +33,7 @@ export function ShareButtons({ path, text, className }: { path: string; text: st
 
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-xs font-bold uppercase tracking-wide text-muted">Στείλ&apos; το σε κάποιον</p>
+      <p className="text-sm font-bold uppercase tracking-wide text-muted">Στείλ&apos; το σε κάποιον</p>
       <div className="flex flex-wrap gap-2">
         <a className={btn} href={`viber://forward?text=${encodeURIComponent(message)}`}>
           <MessageCircle className="h-4 w-4 text-[#7360f2]" aria-hidden /> Viber

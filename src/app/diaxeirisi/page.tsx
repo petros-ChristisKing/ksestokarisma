@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { getUser, isAdmin } from "@/lib/supabase/server";
 import { Badge, Card } from "@/components/ui/card";
 import { isExpired, formatDate, formatPrice, telHref } from "@/lib/utils";
-import { ProductRemoveButton, ShopStatusButtons } from "./admin-buttons";
+import { ProductRemoveButton, ResolveReportButton, ShopStatusButtons } from "./admin-buttons";
 import type { ShopStatus } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Διαχείριση", robots: { index: false } };
@@ -36,12 +36,54 @@ interface AdminProduct {
   shop: { id: string; name: string } | null;
 }
 
+interface AdminReport {
+  id: string;
+  reason: string;
+  note: string | null;
+  created_at: string;
+  product: { id: string; title: string; shop: { name: string; phone: string } | null } | null;
+}
+
+const REASON_LABELS: Record<string, string> = { wrong_price: "Λάθος τιμή", sold_out: "Εξαντλήθηκε", other: "Άλλο" };
+const ACTION_LABELS: Record<string, string> = {
+  shop_status: "Κατάστημα",
+  offer_removed: "Κατέβηκε προσφορά",
+  offer_restored: "Επανήλθε προσφορά",
+};
+const LEAVE_LABELS: Record<string, string> = {
+  no_customers: "Δεν έφερε πελάτες",
+  too_expensive: "Ακριβό",
+  too_hard: "Δύσκολο στη χρήση",
+  closing: "Κλείνει το μαγαζί",
+  other: "Άλλος λόγος",
+};
+
+/** The moment N days ago, for "last 30 days" lists. */
+function daysAgoIso(days: number) {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}
+
+/** [value, how many times] sorted by most common. */
+function topCounts(values: string[]): [string, number][] {
+  const m = new Map<string, number>();
+  for (const v of values) if (v) m.set(v, (m.get(v) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
 export default async function AdminPage() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/eisodos?tropos=eisodos");
   if (!(await isAdmin())) notFound();
 
-  const [{ data: shopsData }, { data: productsData }] = await Promise.all([
+  const monthAgo = daysAgoIso(30);
+  const [
+    { data: shopsData },
+    { data: productsData },
+    { data: reportsData },
+    { data: missesData },
+    { data: actionsData },
+    { data: leaveData },
+  ] = await Promise.all([
     supabase
       .from("shops")
       .select("id, name, address, phone, status, is_founding, free_until, created_at, town:towns(name), products(count)")
@@ -51,7 +93,21 @@ export default async function AdminPage() {
       .select("id, title, photo_paths, old_price, new_price, ends_at, is_hidden, removed_by_admin, created_at, shop:shops(id, name)")
       .order("created_at", { ascending: false })
       .limit(100),
+    supabase
+      .from("reports")
+      .select("id, reason, note, created_at, product:products(id, title, shop:shops(name, phone))")
+      .is("resolved_at", null)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabase.from("search_misses").select("q").gte("created_at", monthAgo).limit(1000),
+    supabase.from("admin_actions").select("id, detail, action, created_at").order("created_at", { ascending: false }).limit(20),
+    supabase.from("leave_reasons").select("reason"),
   ]);
+
+  const reports = (reportsData ?? []) as unknown as AdminReport[];
+  const misses = topCounts((missesData ?? []).map((m) => String(m.q).toLocaleLowerCase("el").trim())).slice(0, 20);
+  const actions = (actionsData ?? []) as { id: number; detail: string | null; action: string; created_at: string }[];
+  const leaves = topCounts((leaveData ?? []).map((l) => LEAVE_LABELS[String(l.reason)] ?? String(l.reason)));
 
   const shops = (shopsData ?? []) as unknown as AdminShop[];
   const products = (productsData ?? []) as unknown as AdminProduct[];
@@ -67,6 +123,34 @@ export default async function AdminPage() {
           Δωρεάν θέσεις: {foundingUsed} από 30 · Καταστήματα: {shops.length} · Προσφορές: {products.length}
         </p>
       </div>
+
+      {reports.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">Αναφορές από αγοραστές ({reports.length})</h2>
+          {reports.map((r) => (
+            <Card key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 space-y-1">
+                <p className="font-semibold">
+                  {REASON_LABELS[r.reason] ?? r.reason}:{" "}
+                  {r.product ? (
+                    <Link href={`/prosfora/${r.product.id}`} className="hover:text-brand">
+                      {r.product.title}
+                    </Link>
+                  ) : (
+                    "προσφορά που διαγράφηκε"
+                  )}
+                </p>
+                {r.note && <p className="text-sm">«{r.note}»</p>}
+                <p className="text-sm text-muted">
+                  {r.product?.shop ? `${r.product.shop.name} · ${r.product.shop.phone} · ` : ""}
+                  {formatDate(r.created_at)}
+                </p>
+              </div>
+              <ResolveReportButton id={r.id} />
+            </Card>
+          ))}
+        </section>
+      )}
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold">Περιμένουν έγκριση ({pending.length})</h2>
@@ -114,6 +198,53 @@ export default async function AdminPage() {
           })}
         </div>
       </section>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">Αναζητήσεις χωρίς αποτέλεσμα (30 μέρες)</h2>
+          <p className="text-sm text-muted">Τι ψάχνει ο κόσμος και δεν βρίσκει: ιδέες για μαγαζιά που λείπουν.</p>
+          {misses.length === 0 ? (
+            <p className="text-sm text-muted">Καμία ακόμα.</p>
+          ) : (
+            <ul className="divide-y divide-line rounded-2xl border border-line bg-white text-sm">
+              {misses.map(([q, n]) => (
+                <li key={q} className="flex justify-between gap-3 px-4 py-2">
+                  <span className="truncate">{q}</span>
+                  <span className="font-semibold text-muted">{n}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">Τελευταίες ενέργειες διαχείρισης</h2>
+          {actions.length === 0 ? (
+            <p className="text-sm text-muted">Καμία ακόμα.</p>
+          ) : (
+            <ul className="divide-y divide-line rounded-2xl border border-line bg-white text-sm">
+              {actions.map((a) => (
+                <li key={a.id} className="px-4 py-2">
+                  <span className="text-muted">{formatDate(a.created_at)} · </span>
+                  {ACTION_LABELS[a.action] ?? a.action}: {a.detail}
+                </li>
+              ))}
+            </ul>
+          )}
+          {leaves.length > 0 && (
+            <>
+              <h3 className="pt-2 font-bold">Γιατί έφυγαν καταστήματα</h3>
+              <ul className="text-sm">
+                {leaves.map(([r, n]) => (
+                  <li key={r}>
+                    {r}: <strong>{n}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

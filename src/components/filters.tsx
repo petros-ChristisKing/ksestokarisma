@@ -65,7 +65,7 @@ export function Filters({ towns, categories }: { towns: Town[]; categories: Cate
           aria-label="Πόλη"
           value={current.town}
           onChange={(e) => update("poli", e.target.value)}
-          className="h-10 rounded-lg border border-line bg-white px-2 text-sm"
+          className="h-11 rounded-lg border border-line bg-white px-2 text-base"
         >
           <option value="">Όλες οι πόλεις</option>
           {regions.map((r) => (
@@ -84,7 +84,7 @@ export function Filters({ towns, categories }: { towns: Town[]; categories: Cate
           aria-label="Ταξινόμηση"
           value={current.sort}
           onChange={(e) => update("taxinomisi", e.target.value)}
-          className="h-10 rounded-lg border border-line bg-white px-2 text-sm"
+          className="h-11 rounded-lg border border-line bg-white px-2 text-base"
         >
           <option value="">Πιο πρόσφατες</option>
           <option value="ekptosi">Μεγαλύτερη έκπτωση</option>
@@ -111,7 +111,7 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors",
+        "h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors",
         active ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:border-brand/50",
       )}
     >

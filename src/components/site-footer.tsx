@@ -12,6 +12,9 @@ export function SiteFooter() {
           <Link href="/pos-leitourgei" className="hover:text-ink hover:underline">
             Πώς λειτουργεί
           </Link>
+          <Link href="/erotiseis" className="hover:text-ink hover:underline">
+            Ερωτήσεις
+          </Link>
           <Link href="/epikoinonia" className="hover:text-ink hover:underline">
             Επικοινωνία
           </Link>

@@ -37,7 +37,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <span className="text-sm text-muted line-through">{formatPrice(product.old_price)}</span>
         </div>
         {product.shop && (
-          <p className="flex items-center gap-1 truncate text-xs text-muted">
+          <p className="flex items-center gap-1 truncate text-sm text-muted">
             <MapPin className="h-3 w-3 shrink-0" aria-hidden />
             <span className="truncate">
               {product.shop.town ? `${product.shop.town.name} · ` : ""}

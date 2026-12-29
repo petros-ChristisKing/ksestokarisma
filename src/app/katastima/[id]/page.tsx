@@ -9,7 +9,8 @@ import { Card } from "@/components/ui/card";
 import { ShareButtons } from "@/components/share-buttons";
 import { Thumb } from "@/components/thumb";
 import { photoUrl } from "@/lib/utils";
-import { shareMetadata } from "@/lib/seo";
+import { shareMetadata, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
 type Params = Promise<{ id: string }>;
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -59,8 +60,20 @@ export default async function ShopPage({ params }: { params: Params }) {
     .order("created_at", { ascending: false });
   const products = asCards(data);
 
+  const storeLd = {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    name: shop.name,
+    description: shop.description ?? undefined,
+    image: photoUrl(shop.photo_path) ?? undefined,
+    telephone: shop.phone,
+    url: `${SITE_URL}/katastima/${shop.id}`,
+    address: { "@type": "PostalAddress", streetAddress: shop.address, addressLocality: shop.town?.name, addressCountry: "GR" },
+  };
+
   return (
     <div className="space-y-6">
+      <JsonLd data={storeLd} />
       <div className="grid gap-6 md:grid-cols-[1fr_360px]">
         <div className="space-y-3">
           <div className="flex items-center gap-4">

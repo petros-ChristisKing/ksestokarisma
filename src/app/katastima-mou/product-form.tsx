@@ -46,6 +46,11 @@ export function ProductForm({
       {product && <input type="hidden" name="id" value={product.id} />}
 
       <Field label="Φωτογραφίες">
+        <ul className="mb-2 space-y-0.5 text-sm text-muted">
+          <li>Φωτογράφισε σε φως ημέρας.</li>
+          <li>Ένα προϊόν ανά φωτογραφία, να φαίνεται ολόκληρο.</li>
+          <li>Δείξε την ετικέτα με την τιμή, αν υπάρχει.</li>
+        </ul>
         <PhotoUploader
           shopId={shopId}
           name="photo_paths"
@@ -72,7 +77,7 @@ export function ProductForm({
       </Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Παλιά τιμή (€)" htmlFor="old_price">
+        <Field label="Χαμηλότερη τιμή 30 ημερών (€)" htmlFor="old_price">
           <Input
             id="old_price"
             name="old_price"
@@ -99,6 +104,13 @@ export function ProductForm({
       {o && n && n >= o && (
         <p className="-mt-2 text-sm text-brand-dark">Η νέα τιμή πρέπει να είναι μικρότερη από την παλιά.</p>
       )}
+      <label className="flex items-start gap-3 rounded-xl border border-line bg-paper p-3 text-sm">
+        <input type="checkbox" name="prior_price_ok" required className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
+        <span>
+          Η παλιά τιμή είναι η <strong>χαμηλότερη τιμή</strong> που είχε το προϊόν στο μαγαζί τις{" "}
+          <strong>τελευταίες 30 ημέρες</strong>, όπως ορίζει ο νόμος για τις εκπτώσεις.
+        </span>
+      </label>
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Πόσα κομμάτια έχεις (προαιρετικό)" htmlFor="quantity" hint="Άφησέ το κενό αν δεν θες να φαίνεται.">
@@ -128,7 +140,7 @@ export function ProductForm({
         <Textarea id="description" name="description" defaultValue={product?.description ?? ""} maxLength={2000} rows={4} />
       </Field>
 
-      <p className="rounded-lg bg-paper px-3 py-2 text-xs text-muted">
+      <p className="rounded-lg bg-paper px-3 py-2 text-sm text-muted">
         Η «παλιά τιμή» πρέπει να είναι η χαμηλότερη τιμή που είχε το προϊόν στο μαγαζί σου τις
         τελευταίες 30 μέρες.
       </p>
