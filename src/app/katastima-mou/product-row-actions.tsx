@@ -17,7 +17,7 @@ export function ProductRowActions({
   const [pending, start] = useTransition();
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="contents">
       {expired ? (
         <Button size="sm" variant="secondary" disabled={pending} onClick={() => start(async () => { await renewProduct(id); })}>
           <RefreshCw className="h-4 w-4" aria-hidden /> Ανανέωση για 30 μέρες

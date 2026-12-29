@@ -12,7 +12,7 @@ export function PhotoGallery({ paths, alt }: { paths: string[]; alt: string }) {
 
   if (urls.length === 0) {
     return (
-      <div className="grid aspect-square place-items-center rounded-2xl border border-line bg-white text-muted md:aspect-[4/3]">
+      <div className="grid aspect-[4/3] place-items-center rounded-2xl border border-line bg-white text-muted">
         <ImageOff className="h-10 w-10" aria-hidden />
       </div>
     );
@@ -20,7 +20,7 @@ export function PhotoGallery({ paths, alt }: { paths: string[]; alt: string }) {
 
   return (
     <div className="space-y-2">
-      <div className="aspect-square overflow-hidden rounded-2xl border border-line bg-white md:aspect-[4/3]">
+      <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={urls[active]} alt={alt} className="h-full w-full object-contain" />
       </div>

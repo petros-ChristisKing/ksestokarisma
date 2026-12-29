@@ -72,9 +72,10 @@ export function formatDate(value: string) {
   });
 }
 
+/** Opens Google Maps straight on directions to the shop, not on a list of search results. */
 export function mapsUrl(address: string, town: string) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${address}, ${town}`,
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    `${address}, ${town}, Ελλάδα`,
   )}`;
 }
 

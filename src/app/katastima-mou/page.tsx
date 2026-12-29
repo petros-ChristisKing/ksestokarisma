@@ -118,7 +118,8 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
               const first = p.photo_paths[0];
               return (
                 <li key={p.id}>
-                  <Card className="flex gap-3 p-3">
+                  <Card className="space-y-3 p-3">
+                    <div className="flex gap-3">
                     <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-paper">
                       {first ? (
                         <Thumb path={first} className="h-full w-full object-cover" />
@@ -140,6 +141,9 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
                         </div>
                         <ProductStatus product={p} expired={expired} />
                       </div>
+                    </div>
+                    </div>
+                      {/* Buttons get the card's full width, so on phones they sit side by side. */}
                       <div className="flex flex-wrap items-center gap-2">
                         {!p.removed_by_admin && (
                           <ButtonLink href={`/katastima-mou/proion/${p.id}`} variant="secondary" size="sm">
@@ -148,7 +152,6 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
                         )}
                         <ProductRowActions id={p.id} hidden={p.is_hidden} expired={expired} />
                       </div>
-                    </div>
                   </Card>
                 </li>
               );
