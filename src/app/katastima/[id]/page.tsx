@@ -7,6 +7,7 @@ import { ProductGrid } from "@/components/product-card";
 import { ShopContact } from "@/components/shop-contact";
 import { Card } from "@/components/ui/card";
 import { ShareButtons } from "@/components/share-buttons";
+import { Thumb } from "@/components/thumb";
 import { photoUrl } from "@/lib/utils";
 import { shareMetadata } from "@/lib/seo";
 
@@ -57,7 +58,6 @@ export default async function ShopPage({ params }: { params: Params }) {
     .eq("shop_id", shop.id)
     .order("created_at", { ascending: false });
   const products = asCards(data);
-  const img = photoUrl(shop.photo_path);
 
   return (
     <div className="space-y-6">
@@ -65,9 +65,8 @@ export default async function ShopPage({ params }: { params: Params }) {
         <div className="space-y-3">
           <div className="flex items-center gap-4">
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-line bg-white">
-              {img ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={img} alt={shop.name} className="h-full w-full object-cover" />
+              {shop.photo_path ? (
+                <Thumb path={shop.photo_path} alt={shop.name} lazy={false} className="h-full w-full object-cover" />
               ) : (
                 <div className="grid h-full place-items-center text-muted">
                   <Store className="h-8 w-8" aria-hidden />

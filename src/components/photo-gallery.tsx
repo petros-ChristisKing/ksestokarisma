@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import { cn, photoUrl } from "@/lib/utils";
+import { Thumb } from "@/components/thumb";
 
 export function PhotoGallery({ paths, alt }: { paths: string[]; alt: string }) {
   const [active, setActive] = useState(0);
-  const urls = paths.map((p) => photoUrl(p)).filter(Boolean) as string[];
+  const shown = paths.filter(Boolean);
+  const urls = shown.map((p) => photoUrl(p) as string);
 
   if (urls.length === 0) {
     return (
@@ -24,9 +26,9 @@ export function PhotoGallery({ paths, alt }: { paths: string[]; alt: string }) {
       </div>
       {urls.length > 1 && (
         <div className="flex gap-2 overflow-x-auto">
-          {urls.map((u, i) => (
+          {shown.map((p, i) => (
             <button
-              key={u}
+              key={p}
               type="button"
               onClick={() => setActive(i)}
               aria-label={`Φωτογραφία ${i + 1}`}
@@ -35,8 +37,7 @@ export function PhotoGallery({ paths, alt }: { paths: string[]; alt: string }) {
                 i === active ? "border-brand" : "border-transparent opacity-70",
               )}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={u} alt="" className="h-full w-full object-cover" />
+              <Thumb path={p} className="h-full w-full object-cover" />
             </button>
           ))}
         </div>

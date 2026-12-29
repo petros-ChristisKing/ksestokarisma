@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ImageOff, MapPin } from "lucide-react";
 import type { ProductCardData } from "@/lib/types";
-import { formatPrice, photoUrl } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
+import { Thumb } from "@/components/thumb";
 
 export function ProductCard({ product }: { product: ProductCardData }) {
-  const img = photoUrl(product.photo_paths[0]);
+  const first = product.photo_paths[0];
 
   return (
     <Link
@@ -12,12 +13,10 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-md"
     >
       <div className="relative aspect-square bg-paper">
-        {img ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={img}
+        {first ? (
+          <Thumb
+            path={first}
             alt={product.title}
-            loading="lazy"
             className="h-full w-full object-cover transition-transform group-hover:scale-[1.02]"
           />
         ) : (

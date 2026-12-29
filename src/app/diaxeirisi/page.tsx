@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Thumb } from "@/components/thumb";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getUser, isAdmin } from "@/lib/supabase/server";
 import { Badge, Card } from "@/components/ui/card";
-import { isExpired, formatDate, formatPrice, photoUrl, telHref } from "@/lib/utils";
+import { isExpired, formatDate, formatPrice, telHref } from "@/lib/utils";
 import { ProductRemoveButton, ShopStatusButtons } from "./admin-buttons";
 import type { ShopStatus } from "@/lib/types";
 
@@ -87,13 +88,12 @@ export default async function AdminPage() {
         <h2 className="text-lg font-bold">Τελευταίες προσφορές</h2>
         <div className="space-y-2">
           {products.map((p) => {
-            const img = photoUrl(p.photo_paths[0]);
+            const first = p.photo_paths[0];
             const expired = isExpired(p.ends_at);
             return (
               <Card key={p.id} className="flex items-center gap-3 p-3">
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-paper">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {img && <img src={img} alt="" className="h-full w-full object-cover" />}
+                  {first && <Thumb path={first} className="h-full w-full object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <Link href={`/prosfora/${p.id}`} className="block truncate font-semibold hover:text-brand">

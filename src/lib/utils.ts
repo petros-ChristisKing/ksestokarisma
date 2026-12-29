@@ -28,6 +28,17 @@ export function photoUrl(path: string | null | undefined) {
   return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
 }
 
+/** Storage name of a photo's small version: shop/p-<uuid>.webp → shop/p-<uuid>-t.webp */
+export function thumbPath(path: string) {
+  return path.replace(/\.(webp|jpg)$/, "-t.$1");
+}
+
+/** Small version for lists and cards. Photos uploaded before 29 Dec 2026 have none: <Thumb> falls back. */
+export function thumbUrl(path: string | null | undefined) {
+  if (!path) return null;
+  return photoUrl(thumbPath(path));
+}
+
 /** Calendar date (YYYY-MM-DD) in Greek time. */
 function athensDate(d: Date) {
   return d.toLocaleDateString("sv-SE", { timeZone: "Europe/Athens" });

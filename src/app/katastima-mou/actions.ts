@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { DEFAULT_OFFER_DAYS, MAX_OFFER_DAYS, MAX_PHOTOS, PHOTO_BUCKET } from "@/lib/config";
-import { friendlyDbError } from "@/lib/utils";
+import { friendlyDbError, thumbPath } from "@/lib/utils";
 import { parsePrice } from "@/lib/parse-price";
 
 export type FormState = { error?: string; success?: string } | null;
@@ -192,7 +192,10 @@ export async function deleteProduct(id: string) {
   if (error) return { error: friendlyDbError(error.message) };
 
   if (product?.photo_paths?.length) {
-    await supabase.storage.from(PHOTO_BUCKET).remove(product.photo_paths);
+    // Both versions of every photo: the full one and the small one.
+    await supabase.storage
+      .from(PHOTO_BUCKET)
+      .remove(product.photo_paths.flatMap((p: string) => [p, thumbPath(p)]));
   }
 
   revalidatePath("/katastima-mou");

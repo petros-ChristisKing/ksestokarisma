@@ -4,8 +4,9 @@ import { useRef, useState } from "react";
 import { Camera, Loader2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { PHOTO_BUCKET } from "@/lib/config";
-import { resizeImage } from "@/lib/resize-image";
-import { photoUrl } from "@/lib/utils";
+import { makePhotoVersions } from "@/lib/resize-image";
+import { thumbPath } from "@/lib/utils";
+import { Thumb } from "@/components/thumb";
 
 /**
  * Uploads photos straight to storage under photos/<shopId>/...
@@ -42,13 +43,14 @@ export function PhotoUploader({
     for (const file of chosen) {
       if (!file.type.startsWith("image/")) continue;
       try {
-        const blob = await resizeImage(file);
-        const ext = blob.type === "image/webp" ? "webp" : "jpg";
+        const { full, thumb, ext } = await makePhotoVersions(file);
         const path = `${shopId}/${prefix}-${crypto.randomUUID()}.${ext}`;
-        const { error: upErr } = await supabase.storage
-          .from(PHOTO_BUCKET)
-          .upload(path, blob, { contentType: blob.type, upsert: false });
+        // Names never change, so browsers may keep the files for a year.
+        const options = { contentType: full.type, upsert: false, cacheControl: "31536000" };
+        const { error: upErr } = await supabase.storage.from(PHOTO_BUCKET).upload(path, full, options);
         if (upErr) throw upErr;
+        // The small version is a bonus: if it fails, lists fall back to the full photo.
+        await supabase.storage.from(PHOTO_BUCKET).upload(thumbPath(path), thumb, options);
         added.push(path);
       } catch {
         setError("Δεν ανέβηκε μια φωτογραφία. Δοκίμασε ξανά.");
@@ -74,8 +76,7 @@ export function PhotoUploader({
       <div className="flex flex-wrap gap-2">
         {paths.map((p, i) => (
           <div key={p} className="relative h-24 w-24 overflow-hidden rounded-xl border border-line bg-paper">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photoUrl(p) ?? ""} alt="" className="h-full w-full object-cover" />
+            <Thumb path={p} lazy={false} className="h-full w-full object-cover" />
             {i === 0 && max > 1 && (
               <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1.5 text-[10px] font-bold text-white">
                 Κύρια

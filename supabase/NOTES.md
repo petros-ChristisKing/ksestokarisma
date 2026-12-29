@@ -16,3 +16,5 @@ Rules enforced in the database (not just the website):
 - shoppers only see approved shops and live offers
 
 5. `free_period_two_months`: founding shops now get 2 months free from approval (was 3). Existing founding shops recalculated.
+
+Photos: each upload is stored twice, `<shop>/p-<uuid>.webp` (full, 1600 px) and `<shop>/p-<uuid>-t.webp` (small, 480 px shortest side) for lists. Only the full path is saved in the database. Photos from before 29 Dec 2026 have no small version and lists fall back to the full one. Any clean-up job must delete both files.

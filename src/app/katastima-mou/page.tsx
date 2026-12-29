@@ -9,10 +9,11 @@ import { ButtonLink, Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
 import { CONTACT_EMAIL, MAX_LIVE_PRODUCTS } from "@/lib/config";
 import type { Product, Shop } from "@/lib/types";
-import { daysLeftLabel, isExpired, isLiveProduct, formatDate, formatPrice, photoUrl } from "@/lib/utils";
+import { daysLeftLabel, isExpired, isLiveProduct, formatDate, formatPrice } from "@/lib/utils";
 import { signOut } from "../eisodos/actions";
 import { ShopForm } from "./shop-form";
 import { ProductRowActions } from "./product-row-actions";
+import { Thumb } from "@/components/thumb";
 
 export const metadata: Metadata = { title: "Το κατάστημά μου" };
 
@@ -114,14 +115,13 @@ export default async function MyShopPage({ searchParams }: { searchParams: Searc
           <ul className="space-y-3">
             {products.map((p) => {
               const expired = isExpired(p.ends_at);
-              const img = photoUrl(p.photo_paths[0]);
+              const first = p.photo_paths[0];
               return (
                 <li key={p.id}>
                   <Card className="flex gap-3 p-3">
                     <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-paper">
-                      {img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img} alt="" className="h-full w-full object-cover" />
+                      {first ? (
+                        <Thumb path={first} className="h-full w-full object-cover" />
                       ) : (
                         <div className="grid h-full place-items-center text-muted">
                           <ImageOff className="h-6 w-6" aria-hidden />
